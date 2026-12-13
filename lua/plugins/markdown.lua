@@ -1,4 +1,4 @@
-LemurVim.plugins.markdown = {
+return {
   {
     "iamcco/markdown-preview.nvim",
     ft = { "markdown" },
@@ -6,14 +6,14 @@ LemurVim.plugins.markdown = {
     keys = {
       { "<leader>mk", "<cmd>MarkdownPreviewToggle<cr>", desc = "Markdown 预览" },
     },
-    config = function()
-      LemurVim.G.g.mkdp_auto_start = 1
-      LemurVim.G.g.mkdp_auto_close = 1
-      LemurVim.G.g.mkdp_echo_preview_url = 1
-      LemurVim.G.g.mkdp_markdown_css = os.getenv("HOME") .. "/.config/nvim/lua/plugins/config/css/markdown.css"
-      LemurVim.G.g.mkdp_highlight_css = os.getenv("HOME") .. "/.config/nvim/lua/plugins/config/css/highlight.css"
-      LemurVim.G.g.mkdp_browser = "microsoft-edge-beta"
-      LemurVim.G.g.mkdp_theme = "light"
+    init = function()
+      vim.g.mkdp_auto_start = 1
+      vim.g.mkdp_auto_close = 1
+      vim.g.mkdp_echo_preview_url = 1
+      vim.g.mkdp_markdown_css = vim.fn.stdpath("config") .. "/lua/plugins/config/css/markdown.css"
+      vim.g.mkdp_highlight_css = vim.fn.stdpath("config") .. "/lua/plugins/config/css/highlight.css"
+      vim.g.mkdp_browser = "microsoft-edge-beta"
+      vim.g.mkdp_theme = "light"
     end,
   },
   {

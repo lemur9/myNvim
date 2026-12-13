@@ -1,4 +1,4 @@
-LemurVim.plugins.trans = {
+return {
   {
     "JuanZoran/Trans.nvim",
     build = function()
