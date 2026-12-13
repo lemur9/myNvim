@@ -10,10 +10,10 @@ return {
     "saghen/blink.cmp",
     opts = {
       completion = { list = { selection = { preselect = true, auto_insert = false } } },
-      keymap = {
+      keymap = vim.tbl_extend("force", require("config.idea").blink, {
         ["<Tab>"] = { "select_and_accept", "snippet_forward", "fallback" },
         ["<CR>"] = { "accept", "fallback" },
-      },
+      }),
     },
   },
 }
