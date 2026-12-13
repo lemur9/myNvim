@@ -12,8 +12,27 @@ M.blink = {
 }
 
 function M.setup()
+  -- st-256color 通过 terminfo 把带修饰键的功能键编码成 F13–F60。
+  -- Ctrl+Shift+字母和 Ctrl+Tab 会丢失修饰键，另设可区分的组合。
+  local aliases = {
+    ["<C-F4>"] = "<F28>",
+    ["<M-F12>"] = "<F60>",
+    ["<M-F7>"] = "<F55>",
+    ["<S-F6>"] = "<F18>",
+    ["<C-F12>"] = "<F36>",
+    ["<C-S-n>"] = "<M-N>",
+    ["<C-S-f>"] = "<M-F>",
+    ["<C-S-r>"] = "<M-R>",
+    ["<C-S-z>"] = "<M-Z>",
+    ["<C-Tab>"] = "<M-`>",
+  }
   local function bind(key, desc, action, modes)
-    vim.keymap.set(modes or { "n", "i" }, key, action, { silent = true, desc = desc })
+    modes = modes or { "n", "i" }
+    local opts = { silent = true, desc = desc }
+    vim.keymap.set(modes, key, action, opts)
+    if aliases[key] then
+      vim.keymap.set(modes, aliases[key], action, opts)
+    end
   end
   local lsp = vim.lsp.buf
   bind("<C-S-n>", "查找文件", function()
@@ -40,13 +59,14 @@ function M.setup()
   bind("<C-F4>", "关闭当前文件", function()
     Snacks.bufdelete()
   end)
-  bind("<M-F12>", "切换终端", function()
+  local function toggle_terminal()
     if vim.bo.buftype == "terminal" and vim.b.snacks_terminal then
       vim.api.nvim_win_hide(0)
     else
       Snacks.terminal.toggle(nil, { cwd = LazyVim.root() })
     end
-  end, { "n", "i", "t" })
+  end
+  bind("<M-F12>", "切换终端", toggle_terminal, { "n", "i", "t" })
 
   bind("<C-s>", "保存", "<cmd>write<cr>", { "n", "i", "x", "s" })
   bind("<C-z>", "撤销", "<cmd>undo<cr>")
@@ -64,10 +84,26 @@ function M.setup()
   bind("<C-M-l>", "格式化代码", function()
     LazyVim.format({ force = true })
   end)
-  bind("<M-S-Up>", "向上移动行", "<cmd>move .-2<cr>")
-  bind("<M-S-Down>", "向下移动行", "<cmd>move .+1<cr>")
-  bind("<M-S-Up>", "上移选区", ":move '<-2<cr>gv=gv", "x")
-  bind("<M-S-Down>", "下移选区", ":move '>+1<cr>gv=gv", "x")
+  local function move_lines(delta)
+    return function()
+      local cursor = vim.fn.line(".")
+      local visual = vim.fn.mode():match("^[vV\22]")
+      local anchor = visual and vim.fn.line("v") or cursor
+      local first, last = math.min(cursor, anchor), math.max(cursor, anchor)
+      if first + delta < 1 or last + delta > vim.fn.line("$") then
+        return
+      end
+      if visual then
+        vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
+      end
+      vim.cmd(("%d,%dmove %d"):format(first, last, delta < 0 and first - 2 or last + 1))
+      if visual then
+        vim.cmd("normal! gv=gv")
+      end
+    end
+  end
+  bind("<M-S-Up>", "向上移动行", move_lines(-1), { "n", "i", "x" })
+  bind("<M-S-Down>", "向下移动行", move_lines(1), { "n", "i", "x" })
 
   bind("<C-b>", "跳转到定义", lsp.definition)
   bind("<C-M-b>", "跳转到实现", lsp.implementation)

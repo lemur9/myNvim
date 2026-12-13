@@ -51,3 +51,17 @@
 普通模式的 Ctrl+D、Ctrl+Y、Ctrl+F 和 Ctrl+R 仍用于滚动、翻页或重做。
 补全菜单用方向键选择，Tab 或回车接受。Ctrl+/ 原来的终端操作改用 Alt+F12。
 部分终端无法区分 Ctrl+Shift+字母和 Ctrl+字母，或会拦截 Alt 组合键。可在普通模式用空格 s k 查找备用键位。
+
+### st 终端
+
+本机 st 会丢失以下组合的修饰键信息。请用右列按键，普通模式和插入模式均可用。
+
+| 操作 | IDEA 原键 | st 备用键 |
+| --- | --- | --- |
+| 查找文件 | Ctrl+Shift+N | Alt+Shift+N |
+| 全局搜索 | Ctrl+Shift+F | Alt+Shift+F |
+| 全局替换 | Ctrl+Shift+R | Alt+Shift+R |
+| 重做 | Ctrl+Shift+Z | Alt+Shift+Z |
+| 切换文件 | Ctrl+Tab | Alt + 反引号（数字 1 左边） |
+
+特别注意，st 会把 Ctrl+Shift+Z 当成撤销。Ctrl+F4、Alt+F7、Shift+F6、Ctrl+F12、Alt+F12 已兼容 st 的功能键编码，按原键即可。
