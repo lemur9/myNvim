@@ -1,4 +1,5 @@
 local map = vim.keymap.set
+map("i", "jk", "<Esc>", { desc = "退出插入模式" })
 map("n", "<leader>uC", "<cmd>LemurColorscheme<cr>", { desc = "切换并记住主题" })
 map("x", "J", ":m '>+1<cr>gv=gv", { desc = "下移选中行" })
 map("x", "K", ":m '<-2<cr>gv=gv", { desc = "上移选中行" })

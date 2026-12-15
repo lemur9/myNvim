@@ -1,9 +1,9 @@
 local M = {}
 
--- 让补全菜单把这些键交给编辑器，候选项仍可用方向键选择。
+-- 菜单关闭时，Ctrl+N/P 沿用编辑器映射。
 M.blink = {
-  ["<C-n>"] = false,
-  ["<C-p>"] = false,
+  ["<C-n>"] = { "select_next", "fallback" },
+  ["<C-p>"] = { "select_prev", "fallback" },
   ["<C-e>"] = false,
   ["<C-y>"] = false,
   ["<C-b>"] = false,
@@ -13,18 +13,12 @@ M.blink = {
 
 function M.setup()
   -- st-256color 通过 terminfo 把带修饰键的功能键编码成 F13–F60。
-  -- Ctrl+Shift+字母和 Ctrl+Tab 会丢失修饰键，另设可区分的组合。
   local aliases = {
     ["<C-F4>"] = "<F28>",
     ["<M-F12>"] = "<F60>",
     ["<M-F7>"] = "<F55>",
     ["<S-F6>"] = "<F18>",
     ["<C-F12>"] = "<F36>",
-    ["<C-S-n>"] = "<M-N>",
-    ["<C-S-f>"] = "<M-F>",
-    ["<C-S-r>"] = "<M-R>",
-    ["<C-S-z>"] = "<M-Z>",
-    ["<C-Tab>"] = "<M-`>",
   }
   local function bind(key, desc, action, modes)
     modes = modes or { "n", "i" }
